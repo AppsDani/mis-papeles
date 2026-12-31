@@ -22,20 +22,50 @@ const tx=(...a)=>limit(rawTx(...a).catch(e=>{if(!['InvalidStateError','UnknownEr
 
 let papers=[],cur=null,draft=null,busy=false,viewRun=0,side=null,cleanup=[];
 const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)};
-const SVG={cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.7"/><path d="M3.5 18l5.5-5 4 3.5 3-2.5 4.5 4"/>',pdf:'<path d="M6 2.5h8l5 5v14H6z"/><path d="M14 2.5v5h5M9.5 13h6M9.5 17h6"/>',id:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8" cy="11" r="2"/><path d="M5 16a3 3 0 0 1 6 0M14 10h4.5M14 14h4.5"/>',car:'<path d="M3 16v-4l2-5.5h14l2 5.5v4zM3 12h18"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/>',moto:'<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16l4-5h5l4 5M14.5 11l-1.5-4h3M8 11H5"/>',bike:'<circle cx="5.5" cy="16" r="3.8"/><circle cx="18.5" cy="16" r="3.8"/><path d="M5.5 16L9 8.5h6l3.5 7.5M9 8.5L12 16H5.5M12 16l3-7.5M8 7h2.5M15 8.5L14.5 6H17"/>',heart:'<path d="M12 20S3.5 15 3.5 9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2c0 6-8.5 11-8.5 11z"/>',plus:'<path d="M12 5v14M5 12h14"/>',find:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',back:'<path d="M15 5l-7 7 7 7"/>',turn:'<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 2.5v5h-5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+const SVG={up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',grip:'<path d="M5 8h14M5 12h14M5 16h14"/>',sort:'<path d="M8 19V5M4.5 8.5L8 5l3.5 3.5M16 5v14M12.5 15.5L16 19l3.5-3.5"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.7"/><path d="M3.5 18l5.5-5 4 3.5 3-2.5 4.5 4"/>',pdf:'<path d="M6 2.5h8l5 5v14H6z"/><path d="M14 2.5v5h5M9.5 13h6M9.5 17h6"/>',id:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8" cy="11" r="2"/><path d="M5 16a3 3 0 0 1 6 0M14 10h4.5M14 14h4.5"/>',car:'<path d="M3 16v-4l2-5.5h14l2 5.5v4zM3 12h18"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/>',moto:'<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16l4-5h5l4 5M14.5 11l-1.5-4h3M8 11H5"/>',bike:'<circle cx="5.5" cy="16" r="3.8"/><circle cx="18.5" cy="16" r="3.8"/><path d="M5.5 16L9 8.5h6l3.5 7.5M9 8.5L12 16H5.5M12 16l3-7.5M8 7h2.5M15 8.5L14.5 6H17"/>',heart:'<path d="M12 20S3.5 15 3.5 9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2c0 6-8.5 11-8.5 11z"/>',plus:'<path d="M12 5v14M5 12h14"/>',find:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',back:'<path d="M15 5l-7 7 7 7"/>',turn:'<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 2.5v5h-5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SVG[n]}</svg>`;
 const plain=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const iconOf=p=>{const n=plain(p.name);return /moto/.test(n)?'moto':/coche|auto/.test(n)||p.group==='Vehículos'?'car':/cicl|bici/.test(n)||p.group==='Deporte'?'bike':/sanitar|vitale|salud|mutua/.test(n)||p.group==='Salud'?'heart':/dni|carnet|pasaporte|nie/.test(n)||p.group==='Identidad'?'id':'pdf'};
-const PAL=[['#3f7cf4','#1c3fae'],['#d0407a','#8e1d5c'],['#e0592b','#a8300f'],['#0f8078','#07515c'],['#238a4e','#0f5a34'],['#a86f08','#744900'],['#5c6470','#2c3038'],['#7a4fd0','#48258f']];
-const colour=p=>{const k=p.o<PAL.length&&p.o>=0?p.o:[...p.id].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)%PAL.length;return`--a:${PAL[k][0]};--b:${PAL[k][1]}`};
+const PAL=[['#3970dc','#1c3fae','Azul'],['#ca3e76','#8e1d5c','Rosa'],['#c64f26','#a8300f','Naranja'],['#0f8078','#07515c','Verde azulado'],['#21844b','#0f5a34','Verde'],['#9e6808','#744900','Ocre'],['#5c6470','#2c3038','Gris'],['#7a4fd0','#48258f','Violeta'],['#1f7da5','#0f4f70','Celeste'],['#8a5a3c','#573420','Marrón'],['#c2332f','#861a18','Rojo'],['#3a3a40','#17171a','Negro']];
+/* c es el color elegido; auto, el que tenía la tarjeta antes de poder elegirlo */
+const auto=p=>p.o<8&&p.o>=0?p.o:[...p.id].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)%8;
+const colour=p=>{const[a,b]=PAL[p.c]||PAL[auto(p)];return`--a:${a};--b:${b}`};
+const leastUsed=()=>{const n=PAL.map((_,i)=>papers.filter(p=>p.c===i).length);return n.indexOf(Math.min(...n))};
 const brief=p=>{const n=left(p);return n===null?p.never?'No caduca':p.files.length?'':'Vacío':n<0?'Caducado':n===0?'Hoy':n<=90?n+(n===1?' día':' días'):p.exp.slice(0,4)};
 const head=p=>`<span class="t">${icon(iconOf(p))}<b>${esc(p.name)}</b><small class="${due(p)?'pill':''}">${esc(brief(p))}</small></span>`;
+let sorting=false;
+const byOrder=()=>[...papers].sort((a,b)=>a.o-b.o);
 function render(){
+  $('list').classList.toggle('sort',sorting);$('sort').hidden=papers.length<2;$('sort').innerHTML=sorting?'Listo':icon('sort');$('sort').className=sorting?'done':'rnd';$('sort').setAttribute('aria-label',sorting?'Terminar de ordenar':'Ordenar tarjetas');$('find').hidden=$('add').hidden=sorting;$('sorthelp').hidden=!sorting;$('foot').hidden=sorting;
+  if(sorting){const all=byOrder();$('none').hidden=true;
+    $('list').innerHTML=all.map((p,i)=>`<div class="card row" style="${colour(p)}" data-row="${esc(p.id)}">${icon(iconOf(p))}<b>${esc(p.name)}</b><button data-move="-1" aria-label="Subir ${esc(p.name)}" ${i?'':'disabled'}>${icon('up')}</button><button data-move="1" aria-label="Bajar ${esc(p.name)}" ${i<all.length-1?'':'disabled'}>${icon('down')}</button><span class="grip">${icon('grip')}</span></div>`).join('');
+    /* Si todo cabe en la pantalla se arrastra desde cualquier parte de la tarjeta; si no, desde el asa, para poder desplazarse */
+    $('list').classList.toggle('whole',document.documentElement.scrollHeight<=innerHeight+1);$('sorthelp').textContent=$('list').classList.contains('whole')?'Arrastra las tarjetas o usa las flechas.':'Arrastra desde las tres rayas o usa las flechas.';return}
   const q=plain($('q').value.trim());
-  const show=papers.filter(p=>plain([p.name,p.num,p.where,p.notes,p.country,p.group].join(' ')).includes(q)).sort((a,b)=>(due(b)-due(a))||(due(a)?left(a)-left(b):a.o-b.o));
+  const show=byOrder().filter(p=>plain([p.name,p.num,p.where,p.notes,p.country,p.group].join(' ')).includes(q));
   $('list').innerHTML=show.map(p=>`<button class="card" style="${colour(p)}" data-id="${esc(p.id)}">${head(p)}<span class="n"><small>${p.num?'Número':esc(status(p))}</small>${esc(p.num)}</span></button>`).join('');
   $('none').hidden=!!show.length;
 }
+/* Coloca un papel en la posición to y guarda el orden de todos */
+async function place(id,to){
+  const all=byOrder(),from=all.findIndex(p=>p.id===id);if(from<0)return;to=Math.max(0,Math.min(all.length-1,to));if(to===from)return render();
+  const prev=papers;all.splice(to,0,...all.splice(from,1));papers=all.map((p,o)=>({...p,o}));const now=papers;render();
+  try{await tx(['papers'],'readwrite',t=>{for(const p of now)t.objectStore('papers').put(p)})}catch{if(papers===now)papers=prev;render();toast('No se ha podido guardar el orden')}
+}
+const setSort=v=>{sorting=v;if(v&&!$('q').hidden){$('q').hidden=true;$('q').value='';$('find').setAttribute('aria-expanded','false')}render()};
+let grab=null;
+function dragTo(){
+  const g=grab,top=Math.min(g.max,Math.max(g.min,g.y+scrollY-g.start));g.to=g.from+Math.round(top/g.pitch);
+  g.rows.forEach((r,i)=>{r.style.transform=i===g.from?`translateY(${top}px) scale(1.03)`:i>g.from&&i<=g.to?`translateY(${-g.pitch}px)`:i<g.from&&i>=g.to?`translateY(${g.pitch}px)`:''});
+}
+function dragScroll(){if(!grab)return;const d=grab.y<110?-7:grab.y>innerHeight-90?7:0;if(d&&!$('list').classList.contains('whole')){scrollBy(0,d);dragTo()}grab.raf=requestAnimationFrame(dragScroll)}
+$('list').onpointerdown=e=>{
+  const row=e.target.closest('[data-row]');if(!row||grab||e.button||e.target.closest('button')||!($('list').classList.contains('whole')||e.target.closest('.grip')))return;
+  const rows=[...$('list').children],from=rows.indexOf(row),pitch=rows[1].offsetTop-rows[0].offsetTop;e.preventDefault();try{$('list').setPointerCapture(e.pointerId)}catch{}
+  grab={id:row.dataset.row,p:e.pointerId,rows,from,to:from,pitch,y:e.clientY,start:e.clientY+scrollY,min:-from*pitch,max:(rows.length-1-from)*pitch};row.classList.add('lift');$('list').classList.add('drag');dragScroll()};
+$('list').onpointermove=e=>{if(grab?.p===e.pointerId){grab.y=e.clientY;dragTo()}};
+const drop2=(e,ok)=>{const g=grab;if(g?.p!==e.pointerId)return;grab=null;cancelAnimationFrame(g.raf);$('list').classList.remove('drag');place(g.id,ok?g.to:g.from)};
+$('list').onpointerup=e=>drop2(e,true);$('list').onpointercancel=e=>drop2(e,false);
 let lib;
 /* PDF.js en la propia página, sin Worker */
 const pdfjs=()=>lib??=Promise.all([import('./pdf/pdf.min.mjs'),import('./pdf/pdf.worker.min.mjs')]).then(([m,w])=>{globalThis.pdfjsWorker=w;return m}).catch(e=>{lib=null;throw e});
@@ -79,9 +109,10 @@ async function share(id){
   }catch(e){if(e?.name!=='AbortError')toast('No se ha podido compartir')}
 }
 function openEdit(p){
-  draft=p?{...p,files:[...p.files]}:{id:rid(),name:'',group:'Otros',country:'',num:'',exp:'',never:false,where:'',notes:'',files:[],o:Date.now()};draft.added=new Map();draft.urls=new Map();side=null;
+  draft=p?{...p,files:[...p.files]}:{id:rid(),name:'',group:'Otros',country:'',num:'',exp:'',never:false,where:'',notes:'',files:[],o:Date.now(),c:leastUsed()};draft.added=new Map();draft.urls=new Map();side=null;
   $('edith').textContent=p?'Editar papel':'Nuevo papel';
   for(const k of['name','group','country','num','exp','where','notes'])$('f-'+k).value=draft[k];
+  $('colours').innerHTML=PAL.map(([a,b,n],i)=>`<label style="--a:${a};--b:${b}"><input type="radio" name="c" value="${i}" aria-label="${n}" ${i===(draft.c??auto(draft))?'checked':''}></label>`).join('');
   $('more').open=!!(p&&(p.num||p.country||p.where||p.notes));$('f-never').checked=draft.never;$('f-exp').disabled=draft.never;$('del').hidden=!p;$('del').textContent='Borrar papel';delete $('del').dataset.sure;$('editerr').textContent=$('fileerr').textContent='';files();
   $('edit').showModal();$('edit').scrollTop=0;
 }
@@ -227,7 +258,7 @@ function take(list,where){
 }
 async function run(btn,fn,msg){if(busy)return;busy=true;btn.disabled=true;$('editerr').textContent='';try{await fn()}catch(e){$('editerr').textContent=e?.name==='QuotaExceededError'?'No queda espacio en el móvil.':msg}finally{busy=false;btn.disabled=false}}
 async function save(){
-  const d=draft,{added,id,o}=d,p={id,o,files:d.files,name:$('f-name').value.trim(),group:$('f-group').value,country:$('f-country').value,num:$('f-num').value.trim(),exp:$('f-never').checked?'':$('f-exp').value,never:$('f-never').checked,where:$('f-where').value.trim(),notes:$('f-notes').value.trim()};
+  const d=draft,{added,id,o}=d,p={id,o,c:+(document.querySelector('#colours input:checked')?.value??d.c??auto(d)),files:d.files,name:$('f-name').value.trim(),group:$('f-group').value,country:$('f-country').value,num:$('f-num').value.trim(),exp:$('f-never').checked?'':$('f-exp').value,never:$('f-never').checked,where:$('f-where').value.trim(),notes:$('f-notes').value.trim()};
   if(!p.name){$('editerr').textContent='Ponle un nombre.';return}
   const old=papers.find(x=>x.id===id),keep=p.files.flatMap(refs),gone=(old?.files||[]).flatMap(refs).filter(i=>!keep.includes(i));
   await tx(['papers','files'],'readwrite',t=>{for(const i of keep)if(added.has(i))t.objectStore('files').put(added.get(i),i);for(const i of gone)t.objectStore('files').delete(i);t.objectStore('papers').put(p)});
@@ -251,24 +282,28 @@ $('cancel').onclick=()=>$('edit').close();
 $('f-never').onchange=e=>$('f-exp').disabled=e.target.checked;
 $('view').onclose=closeView;
 $('viewin').onclick=e=>{const k=e.target.closest('.pdf canvas');if(k){if(k.width)k.toBlob(q=>{if(!q)return;const u=URL.createObjectURL(q);cleanup.push(()=>URL.revokeObjectURL(u));zoomer.show(u,null)},'image/png');return}const b=e.target.closest('button');if(!b)return;if(b.dataset.img){const s=b.querySelector('img')?.src;if(s)zoomer.show(s,b.dataset.img)}else if(b.dataset.share)share(b.dataset.share);else if(b.dataset.turnf)turnShown(b,b.dataset.turnf);else if(b.dataset.a==='back')$('view').close();else openEdit(papers.find(p=>p.id===cur))};
-$('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)openPaper(b.dataset.id)};
+$('sort').onclick=()=>setSort(!sorting);
+$('list').onclick=e=>{const m=e.target.closest('[data-move]');if(m){const id=m.closest('[data-row]').dataset.row,d=+m.dataset.move;place(id,byOrder().findIndex(p=>p.id===id)+d);const r=$('list').querySelector(`[data-row="${id}"]`),k=r.querySelector(`[data-move="${d}"]`);(k.disabled?r.querySelector('[data-move]:not(:disabled)'):k)?.focus({preventScroll:true});return}const b=e.target.closest('[data-id]');if(b)openPaper(b.dataset.id)};
 $('find').onclick=()=>{const q=$('q');q.hidden=!q.hidden;$('find').setAttribute('aria-expanded',!q.hidden);if(q.hidden){q.value='';render()}else q.focus()};
 $('q').oninput=render;$('add').onclick=()=>openEdit();
 $('f-group').innerHTML=GROUPS.map(g=>`<option>${g}</option>`).join('');
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('app').hidden)render()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden||$('app').hidden)return;if(!grab)render();navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{})});
 /* Primera vez: fichas vacías */
 async function seed(){
-  const base=[['DNI',0],['Carnet de conducir',0],['Licencia de ciclismo',3],['Tarjeta Sanitaria Europea',1],['Carte Vitale',1],['Papeles de la moto',2],['Papeles del coche',2]].map(([name,g],i)=>({id:rid(),name,group:GROUPS[g],country:'',num:'',exp:'',never:false,where:'',notes:'',files:[],o:i}));
+  const base=[['DNI',0],['Carnet de conducir',0],['Licencia de ciclismo',3],['Tarjeta Sanitaria Europea',1],['Carte Vitale',1],['Papeles de la moto',2],['Papeles del coche',2]].map(([name,g],i)=>({id:rid(),name,group:GROUPS[g],country:'',num:'',exp:'',never:false,where:'',notes:'',files:[],o:i,c:i}));
   await tx(['papers','meta'],'readwrite',t=>{for(const p of base)t.objectStore('papers').put(p);t.objectStore('meta').put(1,'seeded')});
 }
 async function start(){
   if('standalone' in navigator&&!navigator.standalone){$('install').hidden=false;return}
   $('app').hidden=false;
-  try{if(!await tx(['meta'],'readonly',t=>t.objectStore('meta').get('seeded')))await seed();papers=await tx(['papers'],'readonly',t=>t.objectStore('papers').getAll());render()}
+  try{if(!await tx(['meta'],'readonly',t=>t.objectStore('meta').get('seeded')))await seed();papers=await tx(['papers'],'readonly',t=>t.objectStore('papers').getAll());
+    /* Viene de la versión 3: fija el orden y el color que ya se veían */
+    if(papers.some(p=>!PAL[p.c])){const seen=[...papers].sort((a,b)=>(due(b)-due(a))||(due(a)?left(a)-left(b):a.o-b.o));papers=seen.map((p,o)=>({...p,o,c:PAL[p.c]?p.c:auto(p)}));await tx(['papers'],'readwrite',t=>{for(const p of papers)t.objectStore('papers').put(p)}).catch(()=>{})}
+    render()}
   catch{$('none').textContent='No se han podido abrir tus papeles. Cierra la app y vuelve a abrirla con internet.';$('none').hidden=false}
   if(!('serviceWorker' in navigator)){$('net').textContent='Este navegador no permite usarla sin internet.';return}
   /* Versión nueva: se recarga sola si no hay nada abierto */
-  if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!document.querySelector('dialog[open]'))location.reload()});
-  try{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;$('net').textContent='Lista para usar sin internet.'}catch{$('net').textContent=navigator.serviceWorker.controller?'Lista para usar sin internet.':'Aún no funciona sin internet. Ábrela otra vez con conexión.'}
+  if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!document.querySelector('dialog[open]')&&!sorting)location.reload()});
+  try{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;const v=(await caches.keys()).find(k=>k.startsWith('papeles-'));$('net').textContent=`Lista para usar sin internet. Versión ${v?.slice(8)}.`}catch{$('net').textContent=navigator.serviceWorker.controller?'Lista para usar sin internet.':'Aún no funciona sin internet. Ábrela otra vez con conexión.'}
 }
 start();

@@ -7,12 +7,13 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="app.css">
 </head><body>
 <section id="install" hidden><div><img src="icon-192.png" alt="" width="112" height="112"><h1>Instala Mis papeles</h1><ol><li>Abre esta página en Safari.</li><li>Pulsa Compartir.</li><li>Elige Añadir a pantalla de inicio.</li><li>Abre la app desde su icono, la primera vez con internet.</li></ol></div></section><main id="app" hidden>
-<header><h1>Mis papeles</h1><button class="rnd" id="find" aria-label="Buscar" aria-expanded="false"></button><button class="rnd" id="add" aria-label="Añadir papel"></button></header>
+<header><h1>Mis papeles</h1><button class="rnd" id="sort" aria-label="Ordenar tarjetas"></button><button class="rnd" id="find" aria-label="Buscar" aria-expanded="false"></button><button class="rnd" id="add" aria-label="Añadir papel"></button></header>
 <input id="q" type="search" placeholder="Buscar papel, número o sitio" aria-label="Buscar" hidden>
-<div id="list"></div><p id="none" class="soft" hidden>No hay ningún papel que coincida.</p><p class="soft foot"><span id="net" role="status">Preparando el uso sin internet…</span><br>Todo se guarda solo en este iPhone. Conserva una copia fuera.</p></main>
+<p id="sorthelp" class="soft" hidden>Arrastra las tarjetas o usa las flechas.</p><div id="list"></div><p id="none" class="soft" hidden>No hay ningún papel que coincida.</p><p class="soft foot" id="foot"><span id="net" role="status">Preparando el uso sin internet…</span><br>Todo se guarda solo en este iPhone. Conserva una copia fuera.</p></main>
 <dialog id="view" aria-label="Papel"><div class="wrap" id="viewin"></div></dialog>
 <dialog id="edit" aria-labelledby="edith"><form class="wrap" id="editf"><div class="bar"><button type="button" class="rnd" id="cancel" aria-label="Cancelar"></button><h2 id="edith"></h2><span></span></div>
 <label class="fld"><span>Nombre</span><input id="f-name" required maxlength="80" autocomplete="off" placeholder="DNI"></label>
+<fieldset><legend>Color de la tarjeta</legend><div id="colours"></div></fieldset>
 <div class="sides" id="sides"></div>
 <div class="acts"><label class="act" id="l-cam"><span>Hacer foto</span><input id="f-cam" type="file" accept="image/*" capture="environment"></label>
 <label class="act" id="l-img"><span>Elegir foto</span><input id="f-img" type="file" accept="image/*" multiple></label>

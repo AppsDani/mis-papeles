@@ -1,5 +1,5 @@
 /* Sube la versión en cada cambio para que el móvil lo reciba */
-const V='papeles-3';
+const V='papeles-4';
 const FILES=[
 "./",
 "app.css",
