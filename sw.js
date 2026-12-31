@@ -1,10 +1,9 @@
 /* Sube la versión en cada cambio para que el móvil lo reciba */
-const V='papeles-2';
+const V='papeles-3';
 const FILES=[
 "./",
 "app.css",
 "app.js",
-"ejemplo.pdf",
 "icon-180.png",
 "icon-192.png",
 "icon-512.png",
@@ -33,7 +32,7 @@ const FILES=[
 "pdf/wasm/quickjs-eval.js",
 "pdf/wasm/quickjs-eval.wasm"
 ];
-self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'}))))));
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('papeles-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
 e.respondWith(caches.open(V).then(async c=>await c.match(e.request.mode==='navigate'?'./':e.request,{ignoreSearch:true})||fetch(e.request)))});

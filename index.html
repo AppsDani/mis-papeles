@@ -3,24 +3,32 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'wasm-unsafe-eval';worker-src 'self';connect-src 'self';img-src 'self' blob: data:;font-src 'self' data: blob:;style-src 'self' 'unsafe-inline';manifest-src 'self';base-uri 'none';form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#6b1226"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mis papeles"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mis papeles"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="app.css">
 </head><body>
-<section id="install" hidden><div><img src="icon-192.png" alt="" width="112" height="112"><h1>Instala Mis papeles</h1><ol><li>Abre esta página en Safari.</li><li>Pulsa Compartir.</li><li>Elige Añadir a pantalla de inicio.</li><li>Abre la app desde su icono, la primera vez con internet.</li></ol></div></section>
-<main id="app" hidden>
-<header><div class="wrap"><h1>Mis papeles</h1><input id="q" type="search" placeholder="Buscar papel, número o sitio" aria-label="Buscar"></div></header>
-<div class="wrap"><div id="list"></div><p id="none" class="soft" hidden>No hay ningún papel que coincida.</p>
-<p class="soft foot"><span id="net" role="status">Preparando el uso sin internet…</span><br>Todo se guarda solo en este dispositivo. Conserva una copia fuera.</p></div>
-<button id="add" class="main">Añadir papel</button></main>
-<dialog id="view"><div class="wrap" id="viewin"></div></dialog>
-<dialog id="edit"><form class="wrap" id="editf"><div class="bar"><button type="button" id="cancel">Cancelar</button></div><h2 id="edith"></h2>
-<label>Nombre<input id="f-name" required maxlength="80" autocomplete="off"></label>
-<div class="pdfs"><b>PDF</b><ul id="files"></ul><label class="pick"><span>Elegir PDF</span><input id="f-pdf" type="file" accept="application/pdf,.pdf" multiple></label></div>
-<label>Caduca el<input id="f-exp" type="date"></label><label class="check"><input id="f-never" type="checkbox">No caduca</label>
-<details id="more"><summary>Más datos</summary>
-<div class="two"><label>Tipo<select id="f-group"></select></label><label>País<select id="f-country"><option value="">Sin indicar<option>España<option>Francia<option>Otro</select></label></div>
-<label>Número<input id="f-num" maxlength="80" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
-<label>Dónde está el original<input id="f-where" maxlength="120" autocomplete="off"></label>
-<label>Notas<textarea id="f-notes" rows="3" maxlength="2000"></textarea></label></details>
-<p class="err" id="editerr" role="alert"></p><div class="acts"><button class="main" id="save">Guardar</button><button type="button" class="danger" id="del">Borrar papel</button></div></form></dialog>
+<section id="install" hidden><div><img src="icon-192.png" alt="" width="112" height="112"><h1>Instala Mis papeles</h1><ol><li>Abre esta página en Safari.</li><li>Pulsa Compartir.</li><li>Elige Añadir a pantalla de inicio.</li><li>Abre la app desde su icono, la primera vez con internet.</li></ol></div></section><main id="app" hidden>
+<header><h1>Mis papeles</h1><button class="rnd" id="find" aria-label="Buscar" aria-expanded="false"></button><button class="rnd" id="add" aria-label="Añadir papel"></button></header>
+<input id="q" type="search" placeholder="Buscar papel, número o sitio" aria-label="Buscar" hidden>
+<div id="list"></div><p id="none" class="soft" hidden>No hay ningún papel que coincida.</p><p class="soft foot"><span id="net" role="status">Preparando el uso sin internet…</span><br>Todo se guarda solo en este iPhone. Conserva una copia fuera.</p></main>
+<dialog id="view" aria-label="Papel"><div class="wrap" id="viewin"></div></dialog>
+<dialog id="edit" aria-labelledby="edith"><form class="wrap" id="editf"><div class="bar"><button type="button" class="rnd" id="cancel" aria-label="Cancelar"></button><h2 id="edith"></h2><span></span></div>
+<label class="fld"><span>Nombre</span><input id="f-name" required maxlength="80" autocomplete="off" placeholder="DNI"></label>
+<div class="sides" id="sides"></div>
+<div class="acts"><label class="act" id="l-cam"><span>Hacer foto</span><input id="f-cam" type="file" accept="image/*" capture="environment"></label>
+<label class="act" id="l-img"><span>Elegir foto</span><input id="f-img" type="file" accept="image/*" multiple></label>
+<label class="act" id="l-pdf"><span>Elegir PDF</span><input id="f-pdf" type="file" accept="application/pdf,.pdf" multiple></label></div>
+<input id="f-side" type="file" accept="image/*" hidden aria-label="Foto de una cara">
+<ul id="files"></ul><p class="err" id="fileerr" role="alert"></p>
+<label class="fld"><span>Caduca</span><input id="f-exp" type="date"></label>
+<label class="fld"><span>No caduca</span><input id="f-never" type="checkbox"></label>
+<details id="more"><summary>Más datos</summary><label class="fld"><span>Número</span><input id="f-num" maxlength="80" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+<label class="fld"><span>Original</span><input id="f-where" maxlength="120" autocomplete="off" placeholder="Dónde está"></label>
+<label class="fld"><span>Tipo</span><select id="f-group"></select></label>
+<label class="fld"><span>País</span><select id="f-country"><option value="">Sin indicar<option>España<option>Francia<option>Otro</select></label>
+<label class="fld tall"><span>Notas</span><textarea id="f-notes" rows="3" maxlength="2000"></textarea></label></details>
+<p class="err" id="editerr" role="alert"></p><button class="cta" id="save">Guardar</button><button type="button" class="danger" id="del">Borrar papel</button></form></dialog>
+<dialog id="crop" aria-labelledby="croph"><h2 id="croph">Encuadra el papel</h2><p class="soft">Arrastra las cuatro esquinas hasta los bordes.</p>
+<div id="stage"><div id="pic"><img id="cropi" alt="Foto para encuadrar"><svg id="shade" aria-hidden="true"><path id="dark" fill-rule="evenodd"/><polygon id="line"/></svg></div><canvas id="loupe" width="240" height="240" hidden aria-hidden="true"></canvas></div>
+<button type="button" class="turn" id="cropturn"></button><p class="err" id="croperr" role="alert"></p><div class="two"><button type="button" id="whole">Dejar entera</button><button type="button" class="cta" id="cropok">Encuadrar</button></div></dialog>
+<dialog id="zoom" aria-label="Foto ampliada"><div id="zoomb"><img id="zoomi" alt="Documento ampliado"></div><button class="rnd" id="zoomx" aria-label="Cerrar"></button><button class="turn" id="zoomturn"></button></dialog>
 <p id="toast" role="status" hidden></p><script type="module" src="app.js"></script></body></html>

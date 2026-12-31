@@ -1,6 +1,6 @@
 # Mis papeles
 
-App web instalable para llevar documentos en PDF en el móvil y abrirlos sin internet.
+App web instalable para llevar documentos en foto o PDF en el móvil y abrirlos sin internet.
 
 Dirección: https://appsdani.github.io/mis-papeles/
 
